@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 使用 🥗 Emoji 作為分頁小圖示 -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥗</text></svg>">
+  <title>DOC營養小測驗</title>
+  <style>
+    :root {
+      --primary-color: #2E7D32; /* 深綠色，高對比易讀 */
+      --primary-hover: #1B5E20;
+      --accent-color: #E65100;  /* 橘紅色，用於提醒警示 */
+      --bg-color: #F4F7F6;
+      --card-bg: #FFFFFF;
+      --text-color: #222222;    /* 加深文字顏色，提升清晰度 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* -------------------------------------------------- */
+    /* 高質感免製圖首頁 CSS */
+    /* -------------------------------------------------- */
+    .hero-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(46, 125, 50, 0.12);
+      padding: 36px 24px 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .icon-avatar-box {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-avatar-bg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+      border-radius: 50%;
+      box-shadow: 0 8px 16px rgba(46, 125, 50, 0.15);
+    }
+
+    .icon-avatar-emoji {
+      position: relative;
+      font-size: 3.8rem;
+      line-height: 1;
+      z-index: 1;
+    }
+
+    .hero-title {
+      font-size: 1.85rem;
+      color: #1B2E1E;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.15rem;
+      color: #4A5D4E;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .hero-subtitle b {
+      color: #E65100;
+      font-weight: bold;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+      color: #FFFFFF;
+      border: none;
+      padding: 18px 24px;
+      border-radius: 16px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(46, 125, 50, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover, .primary-btn:active {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(46, 125, 50, 0.35);
+    }
+
+    /* -------------------------------------------------- */
+    /* 測驗區與結果頁通用 CSS */
+    /* -------------------------------------------------- */
+    .quiz-card {
+      background-color: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .progress-container {
+      width: 100%;
+      background-color: #E0E0E0;
+      border-radius: 12px;
+      height: 12px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--primary-color);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-box {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .question-title {
+      font-size: 1.35rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+      line-height: 1.5;
+      color: #111111;
+      text-align: left;
+    }
+
+    .btn {
+      background-color: #ebebeb;
+      border: none;
+      color: #222222;
+      padding: 16px 20px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .btn:hover, .btn:active {
+      background-color: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    /* 上一題按鈕樣式 */
+    .prev-btn {
+      background-color: transparent;
+      border: none;
+      color: #666666;
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-top: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .prev-btn:hover {
+      color: #2E7D32;
+    }
+
+    /* -------------------------------------------------- */
+    /* 焦點卡 (Focus Card) */
+    /* -------------------------------------------------- */
+    .focus-card {
+      background-color: #FFFDE7;
+      border: 3px solid #FBC02D;
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-top: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .card-icon {
+      font-size: 4.5rem;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .card-alert-tag {
+      display: inline-block;
+      background-color: #FFE0B2;
+      color: #E65100;
+      font-size: 1.1rem;
+      font-weight: bold;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .focus-title {
+      font-size: 1.8rem;
+      color: #1B5E20 !important;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .health-impact-box {
+      background-color: rgba(255, 255, 255, 0.75) !important;
+      border: none !important;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      color: #333333 !important;
+      text-align: left;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* GEM 引導區塊 */
+    .gem-section {
+      border-top: 2px dashed #FFE082;
+      padding-top: 18px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .gem-section-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333333 !important;
+      margin-bottom: 6px;
+    }
+
+    .gem-section-desc {
+      font-size: 1rem;
+      color: #333333 !important;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    /* GEM 按鈕組 */
+    .gem-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 💡 精準指定：複製按鈕與 DOC 飲食教練按鈕皆為森林深綠色 */
+    .copy-btn, 
+    .open-gem-btn {
+      width: 100%;
+      background-color: #1B5E20 !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(27, 94, 32, 0.2);
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover, 
+    .open-gem-btn:hover {
+      background-color: #2E7D32 !important;
+      transform: translateY(-2px);
+    }
+
+    .copy-btn:active, 
+    .open-gem-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 💡 精準指定：最底部的「重新檢測」按鈕維持沉穩深灰色 */
+    .restart-btn {
+      width: 100%;
+      background-color: #666666 !important;
+      color: #FFFFFF !important;
+      border: none !important;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      background-color: #555555 !important;
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* 確保最外層卡片維持純白底色 */
+    #result-box {
+      background-color: #FFFFFF !important;
+      border: none !important;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 高質感免製圖首頁 -->
+    <div id="start-box" class="hero-card">
+      <div class="icon-avatar-box">
+        <div class="icon-avatar-bg"></div>
+        <span class="icon-avatar-emoji">🥗</span>
+      </div>
+
+      <h1 class="hero-title">DOC營養小測驗</h1>
+      <p class="hero-subtitle">
+        回答 <b>8 道</b>簡單的日常飲食問題<br>
+        為您找出一整天最需要補充的健康能量！
+      </p>
+
+      <button class="primary-btn" onclick="startQuiz()">
+        👉 開始檢測
+      </button>
+    </div>
+
+    <!-- 測驗問題區塊 -->
+    <div id="quiz-box" class="quiz-card hidden">
+      <div class="progress-container">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="question-text" class="question-title">問題載入中...</div>
+      
+      <div id="options-box" class="question-box"></div> <!--選項放置區-->
+
+      <!-- 上一題按鈕 -->
+      <button id="prev-btn" class="prev-btn hidden" onclick="prevQuestion()">
+        ⬅️ 上一題
+      </button>
+    </div>
+
+    <!-- 測驗結果區塊 -->
+    <div id="result-box" class="quiz-card hidden">
+      <h2 style="font-size: 1.5rem; color: #2E7D32; margin-bottom: 8px;">補滿最後一塊營養拼圖</h2>
+
+      <!-- 黃色焦點卡本體 -->
+      <div class="focus-card">
+        <div class="card-alert-tag">你可能需要補充</div>
+        <div id="card-icon" class="card-icon">🥛</div>
+        <div id="focus-title" class="focus-title">鈣質</div>
+
+        <!-- 對健康的影響說明區塊 -->
+        <div id="health-impact" class="health-impact-box"></div>
+
+        <!-- GEM 引導區塊 -->
+        <div class="gem-section">
+          <div class="gem-section-title">🤖 想知道採購建議與專屬菜單？</div>
+          <p class="gem-section-desc">點擊按鈕複製你的結果，貼給「DOC飲食教練」吧！</p>
+          
+          <div class="gem-btn-group">
+            <button class="copy-btn" onclick="copyGemPrompt()">
+              📋 複製我的結果
+            </button>
+            <button class="open-gem-btn" onclick="openGemLink()">
+              🚀 DOC 飲食教練
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 重新檢測按鈕 -->
+      <button class="restart-btn" onclick="startQuiz()">重新檢測</button>
+    </div>
+  </div>
+
+  <script>
+    // GEM連結網址
+    const GEM_URL = "https://gemini.google.com/gem/1AziNDUql74j3byGFvDaG7Edayt1yb0dX?usp=sharing"; 
+
+    const questions = {
+      1: {
+        text: "你一天會吃到三餐以上嗎？",
+        options: [
+          { text: "會", next: 3 },
+          { text: "不會", next: 2 }
+        ]
+      },
+      2: {
+        text: "你平時吃素嗎？",
+        options: [
+          { text: "是（吃素）", next: 4 },
+          { text: "不是（葷食）", next: 3 }
+        ]
+      },
+      3: {
+        text: "一天中有幾餐會吃到海鮮、肉類或雞蛋呢？",
+        options: [
+          { text: "0 或 1 次", next: 4 },
+          { text: "2 次或 2 次以上", next: 5 }
+        ]
+      },
+      4: {
+        text: "一天中有幾餐會吃到豆類、豆漿、豆腐或雞蛋呢？",
+        options: [
+          { text: "0 或 1 次", result: "蛋白質" },
+          { text: "2 次或 2 次以上", next: 5 }
+        ]
+      },
+      5: {
+        text: "每天都會吃到乳製品嗎？（例如牛奶、起司、優格）",
+        options: [
+          { text: "會", next: 6 },
+          { text: "不會", result: "鈣質" }
+        ]
+      },
+      6: {
+        text: "每天會吃全榖雜糧嗎？（如糙米、地瓜、南瓜、燕麥、紅豆等）",
+        options: [
+          { text: "會", next: 7 },
+          { text: "不會", result: "膳食纖維" }
+        ]
+      },
+      7: {
+        text: "每天都有吃到三種以上的蔬菜嗎？",
+        options: [
+          { text: "會", next: 8 },
+          { text: "不會", result: "膳食纖維" }
+        ]
+      },
+      8: {
+        text: "每天都有吃兩種以上的水果嗎？",
+        options: [
+          { text: "會", result: "好油脂" },
+          { text: "不會", result: "彩虹蔬果" }
+        ]
+      }
+    };
+
+    // 6大營養健康影響衛教資料庫
+    const focusData = {
+      "彩虹蔬果": {
+        icon: "🍎",
+        impact: "各種顏色的蔬菜和水果富含植化素，是增加體內抗氧化、抗老化不可或缺的營養素。"
+      },
+      "鈣質": {
+        icon: "🥛",
+        impact: "鈣質攝取可能和骨質疏鬆、肌肉伸縮、神經調節、紓解壓力、緩和情緒及睡眠障礙有關。"
+      },
+      "蛋白質": {
+        icon: "🥩",
+        impact: "吃不夠蛋白質可能和營養不良、肌少症、抵抗力下降或傷口不易癒合等有關。"
+      },
+      "膳食纖維": {
+        icon: "🥗",
+        impact: "膳食纖維會影響體內益菌叢的表現，和腸胃道的健康息息相關。"
+      },
+      "好油脂": {
+        icon: "🫒",
+        impact: "您好棒！請維持您健康良好的飲食模式，建議平時多補充橄欖油、堅果類與深海魚等優質油脂。"
+      },
+      "輕甜": {
+        icon: "🍵",
+        impact: "減少每天額外攝取的添加精緻糖，能讓思緒更清晰、體態更輕盈、睡眠更安穩、膚況更水嫩。"
+      }
+    };
+    
+    let currentQuestionId = 1;
+    let historyStack = []; // 📜 紀錄使用者答題歷史的堆疊
+
+    function startQuiz() {
+      currentQuestionId = 1;
+      historyStack = []; // 重置歷史紀錄
+      document.getElementById("start-box").classList.add("hidden");
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("quiz-box").classList.remove("hidden");
+      showQuestion(currentQuestionId);
+    }
+
+    function updateProgress(id) {
+      const totalQuestions = 8;
+      const percentage = (id / totalQuestions) * 100;
+      document.getElementById("progress-bar").style.width = percentage + "%";
+    }
+
+    function showQuestion(id) {
+      const quizBox = document.getElementById("quiz-box");
+      quizBox.classList.remove("fade-in");
+      void quizBox.offsetWidth;
+      quizBox.classList.add("fade-in");
+
+      updateProgress(id);
+
+      const q = questions[id];
+      const questionTextEl = document.getElementById("question-text");
+      const optionsBoxEl = document.getElementById("options-box");
+
+      questionTextEl.innerText = q.text;
+      optionsBoxEl.innerHTML = "";
+
+      q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.innerText = option.text;
+        btn.onclick = () => handleAnswer(option);
+        optionsBoxEl.appendChild(btn);
+      });
+
+      // 控制「上一題」按鈕顯隱
+      const prevBtn = document.getElementById("prev-btn");
+      if (historyStack.length > 0) {
+        prevBtn.classList.remove("hidden");
+      } else {
+        prevBtn.classList.add("hidden");
+      }
+    }
+
+    function handleAnswer(option) {
+      historyStack.push(currentQuestionId);
+
+      if (option.result) {
+        showResult(option.result);
+      } else if (option.next) {
+        currentQuestionId = option.next;
+        showQuestion(currentQuestionId);
+      }
+    }
+
+    function prevQuestion() {
+      if (historyStack.length > 0) {
+        currentQuestionId = historyStack.pop();
+        showQuestion(currentQuestionId);
+      }
+    }
+
+    function showResult(resultKey) {
+      document.getElementById("quiz-box").classList.add("hidden");
+      document.getElementById("result-box").classList.remove("hidden");
+
+      const data = focusData[resultKey] || {
+        icon: "🥗",
+        impact: "健康飲食是活力的來源！"
+      };
+
+      document.getElementById("card-icon").innerText = data.icon;
+      document.getElementById("focus-title").innerText = resultKey;
+      document.getElementById("health-impact").innerHTML = "💡<b>小提醒：</b><br>" + data.impact;
+    }
+
+    function copyGemPrompt() {
+      const resultTitle = document.getElementById("focus-title").innerText;
+      const promptText = `你好！我剛剛完成了飲食營養檢測，結果顯示我目前最需要補充【${resultTitle}】`;
+
+      navigator.clipboard.writeText(promptText).then(() => {
+        alert("✅已複製諮詢問題");
+      });
+    }
+
+    function openGemLink() {
+      window.open(GEM_URL, '_blank');
+    }
+  </script>
+</body>
+</html>
