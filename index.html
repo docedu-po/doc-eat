@@ -276,6 +276,26 @@
       line-height: 1.4;
     }
 
+    /*新增：複製文字區塊（拉大下邊距，與下方按鈕保持距離） */
+    .result-display-input {
+      width: 100%;
+      height: 72px;            /* 舒適顯示兩行文字的高度 */
+      background-color: #FFFFFF;
+      border: 1px solid #cfcfcf;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      font-weight: regular;
+      color: #1B5E20;
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 12px;     /* 👈 這裡拉開了與下方按鈕的距離！ */
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+      resize: none;            /* 禁止使用者拉動變形 */
+      line-height: 1.4;
+    }
+
     /* GEM 按鈕組 */
     .gem-btn-group {
       display: flex;
@@ -393,12 +413,11 @@
         <!-- GEM 引導區塊 -->
         <div class="gem-section">
           <div class="gem-section-title">🤖 想知道採購建議與專屬菜單？</div>
-          <p class="gem-section-desc">點擊按鈕複製你的結果，貼給「DOC飲食教練」吧！</p>
+          <p class="gem-section-desc">複製下方文字，貼給「DOC飲食教練」吧！</p>
           
+          <textarea id="result-display-input" class="result-display-input" readonly onclick="this.select()"></textarea>
+
           <div class="gem-btn-group">
-            <button class="copy-btn" onclick="copyGemPrompt()">
-              📋 複製我的結果
-            </button>
             <button class="open-gem-btn" onclick="openGemLink()">
               🚀 DOC 飲食教練
             </button>
@@ -591,6 +610,9 @@
       document.getElementById("card-icon").innerText = data.icon;
       document.getElementById("focus-title").innerText = resultKey;
       document.getElementById("health-impact").innerHTML = "💡<b>小提醒：</b><br>" + data.impact;
+      // 💡 將產生的提問文字直接塞入畫面上的輸入框中，供使用者點擊全選複製
+      const promptText = `你好！我剛剛完成了飲食營養檢測，結果顯示我目前最需要補充【${resultKey}】`;
+      document.getElementById("result-display-input").value = promptText;
     }
 
     function copyGemPrompt() {
