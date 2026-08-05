@@ -407,7 +407,7 @@
       </div>
 
       <!-- 重新檢測按鈕 -->
-      <button class="restart-btn" onclick="startQuiz()">重新檢測</button>
+      <button class="restart-btn" onclick="goHome()">重新檢測</button>
     </div>
   </div>
 
@@ -504,6 +504,15 @@
     
     let currentQuestionId = 1;
     let historyStack = []; // 📜 紀錄使用者答題歷史的堆疊
+
+    // 回到首頁的函式
+    function goHome() {
+      currentQuestionId = 1;
+      historyStack = []; // 重置歷史紀錄
+      document.getElementById("quiz-box").classList.add("hidden");
+      document.getElementById("result-box").classList.add("hidden");
+      document.getElementById("start-box").classList.remove("hidden");
+    }
 
     function startQuiz() {
       currentQuestionId = 1;
